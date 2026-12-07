@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090910" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>ViraLab 3D — Studio IA & Création Virale</title>
+  <style>
+    :root {
+      --bg: #090910;
+      --surface: #131320;
+      --surface-2: #1b1b2e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f8;
+      --muted: #9ca3af;
+      --primary: #7c3aed;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1a1135 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 9, 16, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 0 18px rgba(124, 58, 237, 0.45);
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: start;
+      }
+      body { padding-bottom: 24px; }
+    }
+
+    .canvas-wrap {
+      background: #06060b;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 430px;
+      border-radius: 10px;
+      touch-action: none;
+      cursor: grab;
+      background: #050509;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 44px;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s, opacity 0.2s;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .score-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 4px solid var(--accent);
+      background: rgba(6, 182, 212, 0.1);
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      color: #ddd6fe;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .advice-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .advice-list li {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .script-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .history-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Navigation mobile en bas + onglets desktop */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(13, 13, 22, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px;
+    }
+
+    @media (min-width: 720px) {
+      nav.bottom-nav {
+        position: static;
+        max-width: 920px;
+        margin: 14px auto 0;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 6px;
+      }
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.18s;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: rgba(124, 58, 237, 0.22);
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-box">V3D</div>
+      <div>
+        <h1>ViraLab 3D</h1>
+        <span>Studio Web de création & analyse virale</span>
+      </div>
+    </div>
+    <span class="badge">Web App</span>
+  </header>
+
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="tab-btn active" data-tab="tab-studio">
+      <span>🎨</span>
+      <span>Studio 3D</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-analyzer">
+      <span>📊</span>
+      <span>Analyse IA</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-scripts">
+      <span>✨</span>
+      <span>Scripts IA</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- ONGLET 1 : STUDIO 3D -->
+    <section id="tab-studio" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🎥 Aperçu 3D en temps réel</div>
+          <div class="canvas-wrap">
+            <canvas id="canvas3d" width="540" height="720"></canvas>
+            <div class="hint">Glissez votre doigt ou la souris sur la scène pour faire pivoter l'objet 3D</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚙️ Paramètres de la scène</div>
+
+          <div class="row">
+            <div class="field">
+              <label for="shapeSelect">Objet 3D</label>
+              <select id="shapeSelect">
+                <option value="cube">Cube Cyber</option>
+                <option value="torus">Anneau Néon (Torus)</option>
+                <option value="sphere">Sphère Particules</option>
+                <option value="pyramid">Pyramide Futuriste</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ratioSelect">Format vidéo</label>
+              <select id="ratioSelect">
+                <option value="9:16">9:16 (TikTok/Reels)</option>
+                <option value="1:1">1:1 (Carré)</option>
+                <option value="16:9">16:9 (YouTube)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="colorInput">Couleur néon</label>
+              <input type="color" id="colorInput" value="#06b6d4" />
+            </div>
+            <div class="field">
+              <label for="speedInput">Vitesse rotation</label>
+              <input type="range" id="speedInput" min="0" max="3" step="0.1" value="1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="glowInput">Intensité lumineuse</label>
+            <input type="range" id="glowInput" min="0" max="30" step="1" value="16" />
+          </div>
+
+          <div class="field">
+            <label for="hookOverlayInput">Texte d'accroche (Hook sur la scène)</label>
+            <input type="text" id="hookOverlayInput" value="3 secrets IA pour exploser vos vues" maxlength="65" />
+          </div>
+
+          <div class="row" style="margin-top: 14px;">
+            <button id="btnExportPng" class="btn">📸 Exporter PNG</button>
+            <button id="btnRecordWebm" class="btn btn-secondary">🎬 Vidéo 4s</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : ANALYSEUR VIRAL -->
+    <section id="tab-analyzer" class="tab-panel">
+      <div class="card">
+        <div class="card-title">📊 Analyseur de potentiel viral</div>
+        <div class="row">
+          <div class="field">
+            <label for="analyzePlatform">Plateforme cible</label>
+            <select id="analyzePlatform">
+              <option value="TikTok">TikTok</option>
+              <option value="Instagram Reels">Instagram Reels</option>
+              <option value="YouTube Shorts">YouTube Shorts</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="analyzeDuration">Durée prévue (secondes)</label>
+            <select id="analyzeDuration">
+              <option value="15">Moins de 15s</option>
+              <option value="30" selected>15s – 35s (Idéal)</option>
+              <option value="60">35s – 60s</option>
+              <option value="90">Plus de 60s</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="analyzeText">Collez votre titre, accroche (hook) ou script vidéo</label>
+          <textarea id="analyzeText" placeholder="Ex : Voici pourquoi 90% des créateurs ratent leurs vidéos en 2026... Regarde la fin pour l'astuce gratuite !"></textarea>
+        </div>
+
+        <button id="btnAnalyze" class="btn">🚀 Analyser le score viral</button>
+      </div>
+
+      <div id="analyzeResult" class="card" style="display: none;"></div>
+    </section>
+
+    <!-- ONGLET 3 : GÉNÉRATEUR DE SCRIPTS -->
+    <section id="tab-scripts" class="tab-panel">
+      <div class="card">
+        <div class="card-title">✨ Générateur de Script & Prompt Vidéo 3D</div>
+        <div class="field">
+          <label for="scriptTopic">Sujet de la vidéo</label>
+          <input type="text" id="scriptTopic" placeholder="Ex : Comment lancer un business avec l'IA en 2026" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="scriptStyle">Format narratif</label>
+            <select id="scriptStyle">
+              <option value="curiosite">Choc & Curiosité</option>
+              <option value="tuto">Tutoriel rapide (3 étapes)</option>
+              <option value="story">Storytelling immersif</option>
+              <option value="produit">Présentation Produit 3D</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scriptTone">Ton</label>
+            <select id="scriptTone">
+              <option value="dynamique">Dynamique & direct</option>
+              <option value="expert">Expert & crédible</option>
+              <option value="inspirant">Inspirant</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btnGenScript" class="btn">⚡ Générer le script complet</button>
+      </div>
+
+      <div id="scriptResult" class="card" style="display: none;"></div>
+
+      <div class="card">
+        <div class="card-title">🗂️ Scripts sauvegardés sur cet appareil</div>
+        <div id="savedList" class="hint" style="text-align: left;">Aucun script enregistré pour le moment.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ---------- UTILITAIRES ----------
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ---------- NAVIGATION ONGLETS ----------
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ---------- MOTEUR 3D INTERACTIF (CANVAS PUR) ----------
+    const canvas = document.getElementById("canvas3d");
+    const ctx = canvas.getContext("2d");
+
+    const shapeSelect = document.getElementById("shapeSelect");
+    const ratioSelect = document.getElementById("ratioSelect");
+    const colorInput = document.getElementById("colorInput");
+    const speedInput = document.getElementById("speedInput");
+    const glowInput = document.getElementById("glowInput");
+    const hookOverlayInput = document.getElementById("hookOverlayInput");
+
+    let angleX = 0.45;
+    let angleY = 0.65;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function updateRatio() {
+      const val = ratioSelect.value;
+      if (val === "9:16") { canvas.width = 540; canvas.height = 960; }
+      else if (val === "1:1") { canvas.width = 640; canvas.height = 640; }
+      else { canvas.width = 960; canvas.height = 540; }
+    }
+    ratioSelect.addEventListener("change", updateRatio);
+    updateRatio();
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      angleY += dx * 0.01;
+      angleX += dy * 0.01;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => (dragging = false));
+
+    function buildGeometry(type) {
+      const verts = [];
+      const edges = [];
+
+      if (type === "cube") {
+        for (let x of [-1, 1]) for (let y of [-1, 1]) for (let z of [-1, 1]) verts.push([x, y, z]);
+        const pairs = [
+          [0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7],
+          [0,7],[1,6]
+        ];
+        pairs.forEach((p) => edges.push(p));
+      } else if (type === "pyramid") {
+        verts.push([0, -1.35, 0], [-1.1, 1, -1.1], [1.1, 1, -1.1], [1.1, 1, 1.1], [-1.1, 1, 1.1]);
+        edges.push([0,1],[0,2],[0,3],[0,4],[1,2],[2,3],[3,4],[4,1]);
+      } else if (type === "torus") {
+        const R = 1.15, r = 0.45, segU = 18, segV = 10;
+        for (let i = 0; i < segU; i++) {
+          const u = (i / segU) * Math.PI * 2;
+          for (let j = 0; j < segV; j++) {
+            const v = (j / segV) * Math.PI * 2;
+            const x = (R + r * Math.cos(v)) * Math.cos(u);
+            const y = r * Math.sin(v);
+            const z = (R + r * Math.cos(v)) * Math.sin(u);
+            verts.push([x, y, z]);
+            const idx = i * segV + j;
+            const nextU = ((i + 1) % segU) * segV + j;
+            const nextV = i * segV + ((j + 1) % segV);
+            edges.push([idx, nextU], [idx, nextV]);
+          }
+        }
+      } else if (type === "sphere") {
+        const rings = 10, sectors = 14, rad = 1.4;
+        for (let i = 0; i <= rings; i++) {
+          const theta = (i / rings) * Math.PI;
+          for (let j = 0; j < sectors; j++) {
+            const phi = (j / sectors) * Math.PI * 2;
+            verts.push([
+              rad * Math.sin(theta) * Math.cos(phi),
+              rad * Math.cos(theta),
+              rad * Math.sin(theta) * Math.sin(phi)
+            ]);
+            const idx = i * sectors + j;
+            if (i < rings) edges.push([idx, (i + 1) * sectors + j]);
+            edges.push([idx, i * sectors + ((j + 1) % sectors)]);
+          }
+        }
+      }
+      return { verts, edges };
+    }
+
+    let currentShape = shapeSelect.value;
+    let geometry = buildGeometry(currentShape);
+    shapeSelect.addEventListener("change", () => {
+      currentShape = shapeSelect.value;
+      geometry = buildGeometry(currentShape);
+    });
+
+    function project([x, y, z], w, h) {
+      const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+      const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+
+      let x1 = x * cosY - z * sinY;
+      let z1 = z * cosY + x * sinY;
+      let y2 = y * cosX - z1 * sinX;
+      let z2 = z1 * cosX + y * sinX;
+
+      const camDist = 4.2;
+      const scale = Math.min(w, h) * 0.42;
+      const factor = scale / Math.max(0.4, camDist + z2);
+      return [w / 2 + x1 * factor, h / 2 + y2 * factor, z2];
+    }
+
+    function wrapCanvasText(text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function render3D() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const color = colorInput.value;
+      const glow = Number(glowInput.value);
+
+      if (!dragging) {
+        const spd = Number(speedInput.value) * 0.012;
+        angleY += spd;
+        angleX += spd * 0.35;
+      }
+
+      // Fond dégradé
+      const grad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * 0.7);
+      grad.addColorStop(0, "#17142b");
+      grad.addColorStop(1, "#050509");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Grille subtile en arrière-plan
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 48) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 48) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const projected = geometry.verts.map((v) => project(v, w, h));
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = glow;
+
+      ctx.beginPath();
+      for (const [a, b] of geometry.edges) {
+        const p1 = projected[a];
+        const p2 = projected[b];
+        if (!p1 || !p2) continue;
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      for (const p of projected) {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], currentShape === "sphere" ? 2.2 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Filigrane + Texte d'accroche
+      const hookText = hookOverlayInput.value.trim();
+      if (hookText) {
+        ctx.save();
+        const fontSize = Math.round(Math.min(w, h) * 0.052);
+        ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.textAlign = "center";
+        const lines = wrapCanvasText(hookText, w * 0.82);
+        const startY = h * 0.14;
+        lines.forEach((line, idx) => {
+          const y = startY + idx * (fontSize * 1.25);
+          ctx.fillStyle = "rgba(0,0,0,0.65)";
+          ctx.fillText(line, w / 2 + 2, y + 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(line, w / 2, y);
+        });
+        ctx.restore();
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.font = "600 14px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("ViraLab 3D", w - 18, h - 16);
+
+      requestAnimationFrame(render3D);
+    }
+    requestAnimationFrame(render3D);
+
+    document.getElementById("btnExportPng").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = `viralab3d-${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("Image PNG enregistrée !");
+    });
+
+    document.getElementById("btnRecordWebm").addEventListener("click", () => {
+      if (typeof MediaRecorder === "undefined" || typeof canvas.captureStream !== "function") {
+        showToast("Enregistrement vidéo non supporté sur ce navigateur.");
+        return;
+      }
+      try {
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+          ? "video/webm;codecs=vp9"
+          : "video/webm";
+        const recorder = new MediaRecorder(stream, { mimeType: mime });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `viralab3d-${Date.now()}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast("Vidéo 3D enregistrée !");
+        };
+        recorder.start();
+        showToast("Enregistrement de 4 secondes en cours...");
+        setTimeout(() => recorder.stop(), 4000);
+      } catch (err) {
+        showToast("Impossible d'enregistrer la vidéo sur cet appareil.");
+      }
+    });
+
+    // ---------- ANALYSEUR VIRAL ----------
+    document.getElementById("btnAnalyze").addEventListener("click", () => {
+      const text = document.getElementById("analyzeText").value.trim();
+      const platform = document.getElementById("analyzePlatform").value;
+      const duration = Number(document.getElementById("analyzeDuration").value);
+
+      if (text.length < 10) {
+        showToast("Écrivez au moins une phrase à analyser.");
+        return;
+      }
+
+      let score = 48;
+      const strengths = [];
+      const improvements = [];
+      const lower = text.toLowerCase();
+
+      if (/\d/.test(text)) { score += 12; strengths.push("Présence de chiffres précis (attire l'attention)."); }
+      else improvements.push("Ajoutez un chiffre concret (ex : « 3 erreurs », « en 30 secondes »).");
+
+      if (/pourquoi|secret|comment|voici|jamais|erreur|astuce|gratuit|incroyable/.test(lower)) {
+        score += 14; strengths.push("Mots déclencheurs de curiosité détectés.");
+      } else {
+        improvements.push("Renforcez les 3 premières secondes avec un mot de curiosité (« Voici pourquoi... », « Le secret... »).");
+      }
+
+      if (/\?|!/.test(text)) { score += 7; strengths.push("Ton engageant avec ponctuation dynamique."); }
+      else improvements.push("Posez une question directe au spectateur dès l'introduction.");
+
+      if (/abonne|commente|partage|enregistre|clique|lien|regarde la fin/.test(lower)) {
+        score += 10; strengths.push("Appel à l'action (CTA) clair présent.");
+      } else {
+        improvements.push("Terminez par un appel à l'action simple (« Enregistre cette vidéo pour plus tard »).");
+      }
+
+      if (duration <= 35) { score += 9; strengths.push(`Durée adaptée au rythme rapide de ${platform}.`); }
+      else improvements.push(`Sur ${platform}, essayez de condenser le début sous 35 secondes pour maximiser la rétention.`);
+
+      score = Math.min(98, Math.max(25, score));
+
+      const firstWords = text.split(/\s+/).slice(0, 6).join(" ");
+      const hooks = [
+        `Arrête de scroller : voici la vérité sur « ${firstWords}... »`,
+        `90 % des gens ignorent cette méthode en 2026 (${platform})`,
+        `3 étapes simples pour maîtriser ça dès aujourd'hui 👇`
+      ];
+
+      const tagBase = platform.replace(/\s+/g, "").toLowerCase();
+      const hashtags = [`#${tagBase}`, "#astuceIA", "#creation3d", "#viral2026", "#conseil"];
+
+      const resEl = document.getElementById("analyzeResult");
+      resEl.style.display = "block";
+      resEl.innerHTML = `
+        <div class="score-box">
+          <div class="score-circle">${score}/100</div>
+          <div>
+            <strong>Verdict pour ${escapeHtml(platform)}</strong>
+            <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">
+              ${score >= 80 ? "Excellent potentiel viral ! Prêt à tourner." : score >= 65 ? "Bon potentiel, quelques ajustements suffisent." : "Accroche trop faible : appliquez les conseils ci-dessous."}
+            </p>
+          </div>
+        </div>
+        <strong style="font-size:0.9rem;">✅ Points forts</strong>
+        <ul class="advice-list">
+          ${(strengths.length ? strengths : ["Base claire, prête à être dynamisée."]).map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ul>
+        <strong style="font-size:0.9rem; display:block; margin-top:14px;">🔧 Améliorations conseillées</strong>
+        <ul class="advice-list">
+          ${(improvements.length ? improvements : ["Tout est bien optimisé ! Testez deux miniatures/hooks différents."]).map(i => `<li>${escapeHtml(i)}</li>`).join("")}
+        </ul>
+        <strong style="font-size:0.9rem; display:block; margin-top:14px;">💡 3 Hooks suggérés</strong>
+        <ul class="advice-list">
+          ${hooks.map(h => `<li>${escapeHtml(h)}</li>`).join("")}
+        </ul>
+        <div class="pill-list">
+          ${hashtags.map(tag => `<span class="pill">${escapeHtml(tag)}</span>`).join("")}
+        </div>
+      `;
+    });
+
+    // ---------- GÉNÉRATEUR DE SCRIPTS & HISTORIQUE ----------
+    function loadSaved() {
+      try { return JSON.parse(localStorage.getItem("viralab3d_scripts") || "[]"); }
+      catch { return []; }
+    }
+    function saveScripts(list) {
+      try { localStorage.setItem("viralab3d_scripts", JSON.stringify(list.slice(0, 12))); }
+      catch {}
+    }
+
+    function renderSaved() {
+      const container = document.getElementById("savedList");
+      const list = loadSaved();
+      if (!list.length) {
+        container.textContent = "Aucun script enregistré pour le moment.";
+        return;
+      }
+      container.innerHTML = list.map((item, idx) => `
+        <div class="history-item">
+          <div>
+            <strong style="font-size:0.88rem; color:var(--text);">${escapeHtml(item.topic)}</strong>
+            <div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.date)}</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="viewSaved(${idx})">Ouvrir</button>
+        </div>
+      `).join("");
+    }
+
+    window.viewSaved = function(idx) {
+      const list = loadSaved();
+      const item = list[idx];
+      if (!item) return;
+      showScriptOutput(item.topic, item.content);
+    };
+
+    function showScriptOutput(topic, content) {
+      const box = document.getElementById("scriptResult");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="card-title" style="justify-content:space-between;">
+          <span>📄 Script : ${escapeHtml(topic)}</span>
+          <button class="btn btn-secondary btn-sm" id="btnCopyScript">Copier</button>
+        </div>
+        <div class="script-block" id="scriptContentText">${escapeHtml(content)}</div>
+      `;
+      document.getElementById("btnCopyScript").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(content);
+          showToast("Script copié dans le presse-papiers !");
+        } catch {
+          showToast("Sélectionnez le texte manuellement pour le copier.");
+        }
+      });
+    }
+
+    document.getElementById("btnGenScript").addEventListener("click", () => {
+      const topic = document.getElementById("scriptTopic").value.trim();
+      const style = document.getElementById("scriptStyle").value;
+      const tone = document.getElementById("scriptTone").value;
+
+      if (!topic) {
+        showToast("Entrez d'abord le sujet de votre vidéo.");
+        return;
+      }
+
+      const hookMap = {
+        curiosite: `« Arrête tout ! Presque personne ne sait comment utiliser ${topic} correctement... »`,
+        tuto: `« Voici comment réussir ${topic} en 3 étapes simples, même en partant de zéro. »`,
+        story: `« Il y a 6 mois, je galérais avec ${topic}... jusqu'au jour où j'ai testé cette méthode. »`,
+        produit: `« Regarde cet aperçu 3D : voici pourquoi ${topic} change complètement la donne. »`
+      };
+
+      const content =
+`[00s - 03s | HOOK VISUEL & AUDIO]
+Visuel : Objet 3D néon en rotation rapide + gros titre à l'écran.
+Voix (${tone}) : ${hookMap[style]}
+
+[03s - 15s | COEUR DU MESSAGE]
+• Point 1 : Posez le problème principal lié à "${topic}" en 1 phrase courte.
+• Point 2 : Montrez la solution concrète ou la démonstration à l'écran (changement de plan toutes les 2,5s).
+• Point 3 : Donnez un exemple réel ou un résultat chiffré.
+
+[15s - 25s | CLIMAX & VALEUR AJOUTÉE]
+Voix : « L'astuce que les pros gardent pour eux, c'est d'automatiser la dernière étape dès maintenant. »
+
+[25s - 30s | APPEL À L'ACTION]
+Texte écran : "Enregistre pour ne pas oublier 📌"
+Voix : « Enregistre cette vidéo et dis-moi en commentaire si tu veux la partie 2 ! »
+
+---
+🎨 PROMPT VIDÉO IA (à copier dans un générateur vidéo) :
+"Cinematic futuristic 3D motion graphics about ${topic}, glowing neon cyan and violet lighting, smooth camera orbit, ultra detailed, 9:16 vertical, 4k"`;
+
+      const list = loadSaved();
+      list.unshift({ topic, content, date: new Date().toLocaleDateString("fr-FR") });
+      saveScripts(list);
+      renderSaved();
+      showScriptOutput(topic, content);
+      showToast("Script généré et sauvegardé !");
+    });
+
+    renderSaved();
+  </script>
+</body>
+</html>
